@@ -13,7 +13,9 @@ export async function connectDB(): Promise<boolean> {
 
   try {
     if (!MONGODB_URI) {
-      console.error("mongodb+srv://Hardik:Hardik1@cluster0.ezeb8ew.mongodb.net/?appName=Cluster0");
+      console.error(
+        "mongodb+srv://Hardik:Hardik1@cluster0.ezeb8ew.mongodb.net/?appName=Cluster0",
+      );
       return false;
     }
     connectionStatus = "connecting";
@@ -146,9 +148,7 @@ async function initializeCollections() {
     if (!collectionNames.includes("quotations")) {
       await db.createCollection("quotations");
       // Create index on recipe ID for faster queries
-      await db
-        .collection("quotations")
-        .createIndex({ recipeId: 1 });
+      await db.collection("quotations").createIndex({ recipeId: 1 });
       console.log("✅ Quotations collection initialized");
     }
 
@@ -156,9 +156,7 @@ async function initializeCollections() {
     if (!collectionNames.includes("quotation_items")) {
       await db.createCollection("quotation_items");
       // Create index on quotation ID
-      await db
-        .collection("quotation_items")
-        .createIndex({ quotationId: 1 });
+      await db.collection("quotation_items").createIndex({ quotationId: 1 });
       console.log("✅ Quotation Items collection initialized");
     }
 
@@ -166,9 +164,7 @@ async function initializeCollections() {
     if (!collectionNames.includes("quotation_logs")) {
       await db.createCollection("quotation_logs");
       // Create index on quotation ID
-      await db
-        .collection("quotation_logs")
-        .createIndex({ quotationId: 1 });
+      await db.collection("quotation_logs").createIndex({ quotationId: 1 });
       console.log("✅ Quotation Logs collection initialized");
     }
 

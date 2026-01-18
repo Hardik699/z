@@ -26,7 +26,9 @@ export const handleGetQuotationsByRecipe: RequestHandler = async (req, res) => {
     const { recipeId } = req.params;
     const db = getDB();
     if (!db) {
-      return res.status(500).json({ success: false, message: "Database not connected" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database not connected" });
     }
 
     const quotations = await db
@@ -48,7 +50,9 @@ export const handleGetQuotationsByRecipe: RequestHandler = async (req, res) => {
     res.json({ success: true, data: quotations });
   } catch (error) {
     console.error("Error fetching quotations:", error);
-    res.status(500).json({ success: false, message: "Error fetching quotations" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error fetching quotations" });
   }
 };
 
@@ -58,7 +62,9 @@ export const handleGetQuotation: RequestHandler = async (req, res) => {
     const { quotationId } = req.params;
     const db = getDB();
     if (!db) {
-      return res.status(500).json({ success: false, message: "Database not connected" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database not connected" });
     }
 
     const quotation = await db
@@ -77,13 +83,17 @@ export const handleGetQuotation: RequestHandler = async (req, res) => {
       .toArray();
 
     if (!quotation.length) {
-      return res.status(404).json({ success: false, message: "Quotation not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Quotation not found" });
     }
 
     res.json({ success: true, data: quotation[0] });
   } catch (error) {
     console.error("Error fetching quotation:", error);
-    res.status(500).json({ success: false, message: "Error fetching quotation" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error fetching quotation" });
   }
 };
 
@@ -92,7 +102,9 @@ export const handleCreateQuotation: RequestHandler = async (req, res) => {
   try {
     const db = getDB();
     if (!db) {
-      return res.status(500).json({ success: false, message: "Database not connected" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database not connected" });
     }
 
     const data: CreateQuotationRequest = req.body;
@@ -136,10 +148,16 @@ export const handleCreateQuotation: RequestHandler = async (req, res) => {
       changedBy: data.createdBy,
     });
 
-    res.json({ success: true, message: "Quotation created successfully", data: { _id: quotationId } });
+    res.json({
+      success: true,
+      message: "Quotation created successfully",
+      data: { _id: quotationId },
+    });
   } catch (error) {
     console.error("Error creating quotation:", error);
-    res.status(500).json({ success: false, message: "Error creating quotation" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error creating quotation" });
   }
 };
 
@@ -149,7 +167,9 @@ export const handleUpdateQuotation: RequestHandler = async (req, res) => {
     const { quotationId } = req.params;
     const db = getDB();
     if (!db) {
-      return res.status(500).json({ success: false, message: "Database not connected" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database not connected" });
     }
 
     const data: CreateQuotationRequest = req.body;
@@ -171,7 +191,9 @@ export const handleUpdateQuotation: RequestHandler = async (req, res) => {
     );
 
     // Delete old items
-    await db.collection("quotation_items").deleteMany({ quotationId: new ObjectId(quotationId) });
+    await db
+      .collection("quotation_items")
+      .deleteMany({ quotationId: new ObjectId(quotationId) });
 
     // Create new items
     for (const item of data.items) {
@@ -198,7 +220,9 @@ export const handleUpdateQuotation: RequestHandler = async (req, res) => {
     res.json({ success: true, message: "Quotation updated successfully" });
   } catch (error) {
     console.error("Error updating quotation:", error);
-    res.status(500).json({ success: false, message: "Error updating quotation" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error updating quotation" });
   }
 };
 
@@ -210,18 +234,26 @@ export const handleDeleteQuotation: RequestHandler = async (req, res) => {
 
     const db = getDB();
     if (!db) {
-      return res.status(500).json({ success: false, message: "Database not connected" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database not connected" });
     }
 
     // Verify password (simple check - in production should hash)
     const adminUser = await db.collection("users").findOne({ role: "admin" });
     if (!adminUser || adminUser.password !== password) {
-      return res.status(401).json({ success: false, message: "Invalid password" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid password" });
     }
 
     // Delete quotation and items
-    await db.collection("quotations").deleteOne({ _id: new ObjectId(quotationId) });
-    await db.collection("quotation_items").deleteMany({ quotationId: new ObjectId(quotationId) });
+    await db
+      .collection("quotations")
+      .deleteOne({ _id: new ObjectId(quotationId) });
+    await db
+      .collection("quotation_items")
+      .deleteMany({ quotationId: new ObjectId(quotationId) });
 
     // Log deletion
     await db.collection("quotation_logs").insertOne({
@@ -235,7 +267,9 @@ export const handleDeleteQuotation: RequestHandler = async (req, res) => {
     res.json({ success: true, message: "Quotation deleted successfully" });
   } catch (error) {
     console.error("Error deleting quotation:", error);
-    res.status(500).json({ success: false, message: "Error deleting quotation" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error deleting quotation" });
   }
 };
 
@@ -243,11 +277,14 @@ export const handleDeleteQuotation: RequestHandler = async (req, res) => {
 export const handleChangeQuotationVendor: RequestHandler = async (req, res) => {
   try {
     const { quotationItemId } = req.params;
-    const { newVendorId, newPrice, quotationId, rawMaterialId, changedBy } = req.body;
+    const { newVendorId, newPrice, quotationId, rawMaterialId, changedBy } =
+      req.body;
 
     const db = getDB();
     if (!db) {
-      return res.status(500).json({ success: false, message: "Database not connected" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database not connected" });
     }
 
     const oldItem = await db.collection("quotation_items").findOne({
@@ -255,7 +292,9 @@ export const handleChangeQuotationVendor: RequestHandler = async (req, res) => {
     });
 
     if (!oldItem) {
-      return res.status(404).json({ success: false, message: "Item not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Item not found" });
     }
 
     // Update quotation item with new vendor and price
@@ -294,7 +333,9 @@ export const handleGetQuotationLogs: RequestHandler = async (req, res) => {
     const { quotationId } = req.params;
     const db = getDB();
     if (!db) {
-      return res.status(500).json({ success: false, message: "Database not connected" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database not connected" });
     }
 
     const logs = await db
@@ -306,6 +347,8 @@ export const handleGetQuotationLogs: RequestHandler = async (req, res) => {
     res.json({ success: true, data: logs });
   } catch (error) {
     console.error("Error fetching quotation logs:", error);
-    res.status(500).json({ success: false, message: "Error fetching quotation logs" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error fetching quotation logs" });
   }
 };
