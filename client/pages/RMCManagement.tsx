@@ -186,6 +186,10 @@ export default function RMCManagement() {
   // Sync state
   const [syncingRMId, setSyncingRMId] = useState<string | null>(null);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   // Vendor prices modal
   const [showVendorPricesModal, setShowVendorPricesModal] = useState(false);
   const [selectedRMForPrices, setSelectedRMForPrices] =
