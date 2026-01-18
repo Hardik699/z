@@ -700,7 +700,7 @@ export default function RMManagement() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                  {getFilteredRawMaterials().map((rm) => (
+                  {paginatedRawMaterials.map((rm) => (
                     <tr
                       key={rm._id}
                       className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
