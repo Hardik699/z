@@ -607,6 +607,7 @@ export default function RMManagement() {
                   onChange={(e) => {
                     setFilterCategoryId(e.target.value);
                     setFilterSubCategoryId("");
+                    setCurrentPage(1);
                   }}
                   className="w-full px-3.5 py-2.5 rounded-md bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all"
                 >
