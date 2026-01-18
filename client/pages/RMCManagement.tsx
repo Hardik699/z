@@ -798,22 +798,7 @@ export default function RMCManagement() {
 
   return (
     <Layout title="" hideHeader>
-      <div className="space-y-8">
-        {/* Header with Add Recipe Button */}
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
-            Recipes
-          </h2>
-          <button
-            onClick={() => setShowAddRecipeForm(true)}
-            className="flex items-center gap-1 sm:gap-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <Plus className="w-4 sm:w-5 h-4 sm:h-5" />
-            <span className="hidden sm:inline">Add Recipe</span>
-            <span className="sm:hidden">Add</span>
-          </button>
-        </div>
-
+      <div className="space-y-2">
         {/* Message Alert */}
         {message && (
           <div
@@ -842,7 +827,7 @@ export default function RMCManagement() {
 
         {/* All Recipes Table */}
         <div className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50 rounded-2xl shadow-lg overflow-hidden border border-slate-200/50 dark:border-slate-700/50">
-          <div className="p-4 sm:p-6 md:p-8 border-b-2 border-teal-100 dark:border-teal-900/50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50">
+          <div className="p-4 sm:p-6 md:p-8 border-b-2 border-teal-100 dark:border-teal-900/50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-1 h-8 bg-gradient-to-b from-teal-500 to-cyan-500 rounded-full"></div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
@@ -852,6 +837,14 @@ export default function RMCManagement() {
                 </span>
               </h2>
             </div>
+            <button
+              onClick={() => setShowAddRecipeForm(true)}
+              className="flex items-center gap-1 sm:gap-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg transition-colors whitespace-nowrap"
+            >
+              <Plus className="w-4 sm:w-5 h-4 sm:h-5" />
+              <span className="hidden sm:inline">Add Recipe</span>
+              <span className="sm:hidden">Add</span>
+            </button>
           </div>
 
           {tableLoading ? (
