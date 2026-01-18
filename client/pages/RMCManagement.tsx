@@ -556,6 +556,7 @@ export default function RMCManagement() {
       if (response.ok && data.success) {
         setMessageType("success");
         setMessage("Recipe deleted successfully");
+        setCurrentPage(1);
         setTimeout(() => {
           fetchRecipes();
           setMessage("");
