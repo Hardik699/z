@@ -1,14 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Edit2,
-  Trash2,
   Check,
   AlertCircle,
   Plus,
   X,
-  Eye,
-  History,
   MoreVertical,
   Download,
   Upload,
