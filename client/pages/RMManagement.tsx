@@ -8,6 +8,8 @@ import {
   MoreVertical,
   Download,
   Upload,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import {
