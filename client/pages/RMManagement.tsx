@@ -118,6 +118,10 @@ export default function RMManagement() {
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   // Fetch data on mount
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
