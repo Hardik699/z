@@ -219,6 +219,25 @@ export default function RMManagement() {
     });
   };
 
+  const filteredRawMaterials = getFilteredRawMaterials();
+  const totalPages = Math.ceil(filteredRawMaterials.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedRawMaterials = filteredRawMaterials.slice(startIndex, endIndex);
+
+  const handleItemsPerPageChange = (value: string) => {
+    setItemsPerPage(parseInt(value));
+    setCurrentPage(1);
+  };
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  };
+
   const handleSaveRawMaterial = async () => {
     const newErrors: Record<string, string> = {};
     if (!rmFormData.name.trim()) newErrors.name = "RM name is required";
