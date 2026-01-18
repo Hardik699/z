@@ -885,7 +885,7 @@ export default function RMCManagement() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                  {recipes.map((recipe) => (
+                  {paginatedRecipes.map((recipe) => (
                     <tr
                       key={recipe._id}
                       className="row-hover hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
