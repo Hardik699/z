@@ -827,7 +827,7 @@ export default function RMCManagement() {
 
         {/* All Recipes Table */}
         <div className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50 rounded-2xl shadow-lg overflow-hidden border border-slate-200/50 dark:border-slate-700/50">
-          <div className="p-4 sm:p-6 md:p-8 border-b-2 border-teal-100 dark:border-teal-900/50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50 flex items-center justify-between">
+          <div className="px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b-2 border-teal-100 dark:border-teal-900/50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-1 h-8 bg-gradient-to-b from-teal-500 to-cyan-500 rounded-full"></div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
