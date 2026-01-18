@@ -301,6 +301,25 @@ export default function RMCManagement() {
     return subCategories.filter((sc) => sc.categoryId === filterCategoryForRM);
   };
 
+  // Pagination calculations
+  const totalPages = Math.ceil(recipes.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedRecipes = recipes.slice(startIndex, endIndex);
+
+  const handleItemsPerPageChange = (value: string) => {
+    setItemsPerPage(parseInt(value));
+    setCurrentPage(1);
+  };
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  };
+
   const validateRecipeForm = () => {
     const newErrors: Record<string, string> = {};
     if (!recipeForm.name.trim()) newErrors.name = "Recipe name is required";
