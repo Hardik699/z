@@ -1,17 +1,15 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Edit2,
-  Trash2,
   Check,
   AlertCircle,
   Plus,
   X,
-  Eye,
-  History,
   MoreVertical,
   Download,
   Upload,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import {
@@ -120,6 +118,10 @@ export default function RMManagement() {
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   // Fetch data on mount
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
@@ -215,6 +217,25 @@ export default function RMManagement() {
       const matchesVendor = !filterVendorId || false;
       return matchesCategory && matchesSubCategory && matchesVendor;
     });
+  };
+
+  const filteredRawMaterials = getFilteredRawMaterials();
+  const totalPages = Math.ceil(filteredRawMaterials.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedRawMaterials = filteredRawMaterials.slice(startIndex, endIndex);
+
+  const handleItemsPerPageChange = (value: string) => {
+    setItemsPerPage(parseInt(value));
+    setCurrentPage(1);
+  };
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
 
   const handleSaveRawMaterial = async () => {
@@ -586,6 +607,7 @@ export default function RMManagement() {
                   onChange={(e) => {
                     setFilterCategoryId(e.target.value);
                     setFilterSubCategoryId("");
+                    setCurrentPage(1);
                   }}
                   className="w-full px-3.5 py-2.5 rounded-md bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all"
                 >
@@ -604,7 +626,10 @@ export default function RMManagement() {
                 </label>
                 <select
                   value={filterSubCategoryId}
-                  onChange={(e) => setFilterSubCategoryId(e.target.value)}
+                  onChange={(e) => {
+                    setFilterSubCategoryId(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-md bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all"
                 >
                   <option value="">All Sub Categories</option>
@@ -622,7 +647,10 @@ export default function RMManagement() {
                 </label>
                 <select
                   value={filterVendorId}
-                  onChange={(e) => setFilterVendorId(e.target.value)}
+                  onChange={(e) => {
+                    setFilterVendorId(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-md bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all"
                 >
                   <option value="">All Vendors</option>
@@ -669,13 +697,10 @@ export default function RMManagement() {
                     <th className="px-6 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                       Last Purchase Date
                     </th>
-                    <th className="px-6 py-3 text-center text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                      Actions
-                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                  {getFilteredRawMaterials().map((rm) => (
+                  {paginatedRawMaterials.map((rm) => (
                     <tr
                       key={rm._id}
                       className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
@@ -711,28 +736,55 @@ export default function RMManagement() {
                       <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
                         {rm.lastPriceDate ? formatDate(rm.lastPriceDate) : "-"}
                       </td>
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => handleEditRawMaterial(rm)}
-                            className="inline-flex items-center justify-center p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-colors"
-                            title="Edit"
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteRawMaterial(rm._id)}
-                            className="inline-flex items-center justify-center p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            {/* Pagination Controls */}
+            <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between flex-wrap gap-4">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-slate-600 dark:text-slate-400">
+                  Items per page:
+                </span>
+                <select
+                  value={itemsPerPage}
+                  onChange={(e) => handleItemsPerPageChange(e.target.value)}
+                  className="px-3 py-1.5 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all"
+                >
+                  <option value="10">10</option>
+                  <option value="20">20</option>
+                  <option value="30">30</option>
+                </select>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <span className="text-sm text-slate-600 dark:text-slate-400">
+                  {startIndex + 1} - {Math.min(endIndex, filteredRawMaterials.length)} of {filteredRawMaterials.length}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handlePreviousPage}
+                    disabled={currentPage === 1}
+                    className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    title="Previous Page"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <span className="text-sm text-slate-600 dark:text-slate-400 min-w-[60px] text-center">
+                    Page {currentPage} of {totalPages || 1}
+                  </span>
+                  <button
+                    onClick={handleNextPage}
+                    disabled={currentPage === totalPages || totalPages === 0}
+                    className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    title="Next Page"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>

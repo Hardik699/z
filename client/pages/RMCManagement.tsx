@@ -13,6 +13,9 @@ import {
   TrendingDown,
   Edit2,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+  MoreVertical,
 } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import Modal from "@/components/ui/Modal";
@@ -183,6 +186,10 @@ export default function RMCManagement() {
   // Sync state
   const [syncingRMId, setSyncingRMId] = useState<string | null>(null);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+
   // Vendor prices modal
   const [showVendorPricesModal, setShowVendorPricesModal] = useState(false);
   const [selectedRMForPrices, setSelectedRMForPrices] =
@@ -292,6 +299,25 @@ export default function RMCManagement() {
   const getFilteredSubCategories = () => {
     if (!filterCategoryForRM) return [];
     return subCategories.filter((sc) => sc.categoryId === filterCategoryForRM);
+  };
+
+  // Pagination calculations
+  const totalPages = Math.ceil(recipes.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedRecipes = recipes.slice(startIndex, endIndex);
+
+  const handleItemsPerPageChange = (value: string) => {
+    setItemsPerPage(parseInt(value));
+    setCurrentPage(1);
+  };
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
 
   const validateRecipeForm = () => {
@@ -442,6 +468,7 @@ export default function RMCManagement() {
           setRecipeErrors({});
           setShowAddRecipeForm(false);
           setEditingRecipeId(null);
+          setCurrentPage(1);
 
           setTimeout(() => {
             fetchRecipes();
@@ -491,6 +518,7 @@ export default function RMCManagement() {
         setRecipeItems([]);
         setRecipeErrors({});
         setShowAddRecipeForm(false);
+        setCurrentPage(1);
 
         setTimeout(() => {
           fetchRecipes();
@@ -528,6 +556,7 @@ export default function RMCManagement() {
       if (response.ok && data.success) {
         setMessageType("success");
         setMessage("Recipe deleted successfully");
+        setCurrentPage(1);
         setTimeout(() => {
           fetchRecipes();
           setMessage("");
@@ -769,22 +798,7 @@ export default function RMCManagement() {
 
   return (
     <Layout title="" hideHeader>
-      <div className="space-y-8">
-        {/* Header with Add Recipe Button */}
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white">
-            Recipes
-          </h2>
-          <button
-            onClick={() => setShowAddRecipeForm(true)}
-            className="flex items-center gap-1 sm:gap-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <Plus className="w-4 sm:w-5 h-4 sm:h-5" />
-            <span className="hidden sm:inline">Add Recipe</span>
-            <span className="sm:hidden">Add</span>
-          </button>
-        </div>
-
+      <div className="space-y-2">
         {/* Message Alert */}
         {message && (
           <div
@@ -813,7 +827,7 @@ export default function RMCManagement() {
 
         {/* All Recipes Table */}
         <div className="bg-gradient-to-br from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50 rounded-2xl shadow-lg overflow-hidden border border-slate-200/50 dark:border-slate-700/50">
-          <div className="p-4 sm:p-6 md:p-8 border-b-2 border-teal-100 dark:border-teal-900/50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50">
+          <div className="px-4 sm:px-6 md:px-8 py-3 sm:py-4 border-b-2 border-teal-100 dark:border-teal-900/50 bg-gradient-to-r from-white to-slate-50 dark:from-slate-800 dark:to-slate-800/50 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-1 h-8 bg-gradient-to-b from-teal-500 to-cyan-500 rounded-full"></div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
@@ -823,6 +837,14 @@ export default function RMCManagement() {
                 </span>
               </h2>
             </div>
+            <button
+              onClick={() => setShowAddRecipeForm(true)}
+              className="flex items-center gap-1 sm:gap-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg transition-colors whitespace-nowrap"
+            >
+              <Plus className="w-4 sm:w-5 h-4 sm:h-5" />
+              <span className="hidden sm:inline">Add Recipe</span>
+              <span className="sm:hidden">Add</span>
+            </button>
           </div>
 
           {tableLoading ? (
@@ -859,7 +881,7 @@ export default function RMCManagement() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                  {recipes.map((recipe) => (
+                  {paginatedRecipes.map((recipe) => (
                     <tr
                       key={recipe._id}
                       className="row-hover hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
@@ -917,6 +939,51 @@ export default function RMCManagement() {
                   ))}
                 </tbody>
               </table>
+
+              {/* Pagination Controls */}
+              <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between flex-wrap gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-slate-600 dark:text-slate-400">
+                    Items per page:
+                  </span>
+                  <select
+                    value={itemsPerPage}
+                    onChange={(e) => handleItemsPerPageChange(e.target.value)}
+                    className="px-3 py-1.5 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500 transition-all"
+                  >
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="30">30</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <span className="text-sm text-slate-600 dark:text-slate-400">
+                    {startIndex + 1} - {Math.min(endIndex, recipes.length)} of {recipes.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handlePreviousPage}
+                      disabled={currentPage === 1}
+                      className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      title="Previous Page"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <span className="text-sm text-slate-600 dark:text-slate-400 min-w-[60px] text-center">
+                      Page {currentPage} of {totalPages || 1}
+                    </span>
+                    <button
+                      onClick={handleNextPage}
+                      disabled={currentPage === totalPages || totalPages === 0}
+                      className="inline-flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      title="Next Page"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>

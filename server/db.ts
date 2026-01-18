@@ -13,7 +13,9 @@ export async function connectDB(): Promise<boolean> {
 
   try {
     if (!MONGODB_URI) {
-      console.error("mongodb+srv://Hardik:Hardik1@cluster0.ezeb8ew.mongodb.net/?appName=Cluster0");
+      console.error(
+        "mongodb+srv://Hardik:Hardik1@cluster0.ezeb8ew.mongodb.net/?appName=Cluster0",
+      );
       return false;
     }
     connectionStatus = "connecting";
@@ -140,6 +142,30 @@ async function initializeCollections() {
     if (!collectionNames.includes("recipe_logs")) {
       await db.createCollection("recipe_logs");
       console.log("✅ Recipe Logs collection initialized");
+    }
+
+    // Create quotations collection
+    if (!collectionNames.includes("quotations")) {
+      await db.createCollection("quotations");
+      // Create index on recipe ID for faster queries
+      await db.collection("quotations").createIndex({ recipeId: 1 });
+      console.log("✅ Quotations collection initialized");
+    }
+
+    // Create quotation items collection (RMs in each quotation)
+    if (!collectionNames.includes("quotation_items")) {
+      await db.createCollection("quotation_items");
+      // Create index on quotation ID
+      await db.collection("quotation_items").createIndex({ quotationId: 1 });
+      console.log("✅ Quotation Items collection initialized");
+    }
+
+    // Create quotation logs collection (for tracking vendor changes and edits)
+    if (!collectionNames.includes("quotation_logs")) {
+      await db.createCollection("quotation_logs");
+      // Create index on quotation ID
+      await db.collection("quotation_logs").createIndex({ quotationId: 1 });
+      console.log("✅ Quotation Logs collection initialized");
     }
 
     // Create app_data collection if it doesn't exist
