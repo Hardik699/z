@@ -518,6 +518,7 @@ export default function RMCManagement() {
         setRecipeItems([]);
         setRecipeErrors({});
         setShowAddRecipeForm(false);
+        setCurrentPage(1);
 
         setTimeout(() => {
           fetchRecipes();
