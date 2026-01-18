@@ -13,6 +13,9 @@ import {
   TrendingDown,
   Edit2,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+  MoreVertical,
 } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import Modal from "@/components/ui/Modal";
